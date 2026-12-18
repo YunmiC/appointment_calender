@@ -1,0 +1,258 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>약속 길잡이</title>
+<meta name="description" content="친구들과 약속 날짜를 투표로 정해요. 기간과 일수를 정하면 가장 많은 사람이 가능한 날짜를 알려줘요.">
+<meta property="og:title" content="약속 길잡이">
+<meta property="og:description" content="가능한 날짜를 골라 투표해 주세요!">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+KR:wght@400;500;700;900&display=swap">
+<style>
+:root{--bg:#eef3f2;--surface:#fff;--ink:#12302f;--sub:#5b7472;--line:#d5e0de;--accent:#0f766e;--on-accent:#fff;--heat:#f2b134;--sat:#2563b8;--sun:#c2410c;--off:#a9b9b7;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){color-scheme:dark;--bg:#0e1b1a;--surface:#152624;--ink:#e3f0ee;--sub:#92aeab;--line:#27403d;--accent:#34c3b3;--on-accent:#06201d;--heat:#d99a1f;--sat:#7fb0ff;--sun:#ff9a6b;--off:#4a615e}}
+:root[data-theme="dark"]{color-scheme:dark;--bg:#0e1b1a;--surface:#152624;--ink:#e3f0ee;--sub:#92aeab;--line:#27403d;--accent:#34c3b3;--on-accent:#06201d;--heat:#d99a1f;--sat:#7fb0ff;--sun:#ff9a6b;--off:#4a615e}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Noto Sans KR",system-ui,-apple-system,"Apple SD Gothic Neo",sans-serif}
+.top{max-width:560px;margin:0 auto;padding:12px 16px}.top a{color:var(--ink);text-decoration:none;font-weight:900;font-size:18px;letter-spacing:-.02em}
+main{max-width:560px;margin:0 auto;padding:8px 16px 48px}
+h1{font-size:26px;font-weight:900;letter-spacing:-.03em;margin:8px 0 4px}
+h2{font-size:17px;font-weight:700;margin:28px 0 10px}
+.sub{color:var(--sub);font-size:14px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:6px;margin:12px 0 0}
+.chip{border:1px solid var(--line);background:var(--surface);border-radius:99px;padding:3px 11px;font-size:13px;color:var(--sub)}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+label{display:block;font-size:14px;font-weight:500;margin:14px 0 5px}
+input[type=text],input[type=date],select{width:100%;font:inherit;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.chk{display:flex;align-items:center;gap:10px;margin-top:16px;font-weight:500}
+.chk input{width:20px;height:20px;accent-color:var(--accent)}
+button.pri{width:100%;margin-top:18px;font:inherit;font-weight:700;background:var(--accent);color:var(--on-accent);border:0;border-radius:12px;padding:13px;cursor:pointer}
+:focus-visible{outline:3px solid var(--heat);outline-offset:2px}
+.err{color:var(--sun);font-size:14px;margin:10px 0 0;min-height:1em}
+.mo{margin-bottom:18px}
+.mo h3{font-size:15px;margin:0 0 6px;font-weight:700}
+.g{display:grid;grid-template-columns:repeat(7,1fr);gap:4px}
+.w{text-align:center;font-size:12px;color:var(--sub)}
+.w:first-child,.d.sun{color:var(--sun)}.w:last-child,.d.sat{color:var(--sat)}
+.d{position:relative;aspect-ratio:1;border:1px solid transparent;border-radius:10px;background:transparent;font:inherit;font-size:15px;color:var(--ink);padding:0}
+.d.out,.d:disabled{color:var(--off);background:transparent}
+.d.ok{background:color-mix(in srgb,var(--heat) calc(var(--h)*75%),var(--surface));border-color:var(--line);cursor:pointer}
+.d.ok.sun{color:var(--sun)}.d.ok.sat{color:var(--sat)}
+.d.in{background:color-mix(in srgb,var(--accent) 22%,var(--surface));border-color:transparent;color:var(--ink)}
+.d.sel{background:var(--accent);color:var(--on-accent);border-color:var(--accent);font-weight:700}
+.d i{position:absolute;right:4px;bottom:2px;font-size:10px;font-style:normal;font-weight:700;color:var(--ink)}
+.d.sel i{color:var(--on-accent)}
+.mine{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px;min-height:30px}
+.mine button{font:inherit;font-size:13px;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:99px;padding:3px 10px;cursor:pointer}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--sub);margin:4px 0 12px}
+.legend b{display:inline-block;width:12px;height:12px;border-radius:4px;vertical-align:-2px;margin-right:4px}
+.rk{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+.rk li{position:relative;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:11px 14px;overflow:hidden}
+.rk li .bar{position:absolute;inset:0 auto 0 0;background:color-mix(in srgb,var(--heat) 30%,transparent);z-index:0}
+.rk li>*{position:relative;z-index:1}
+.rk li.best{border:2px solid var(--accent)}
+.rk .t{display:flex;justify-content:space-between;gap:8px;font-weight:700}
+.rk .n{font-size:13px;color:var(--sub);margin-top:2px}
+.tag{font-size:12px;background:var(--accent);color:var(--on-accent);border-radius:99px;padding:1px 9px;font-weight:700;margin-left:6px}
+.note{font-size:13px;color:var(--sub);background:var(--surface);border:1px dashed var(--line);border-radius:10px;padding:8px 12px;margin-top:12px}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}.share button{font:inherit;font-weight:700;border:1px solid var(--accent);color:var(--accent);background:transparent;border-radius:12px;padding:9px 14px;cursor:pointer}.share input{flex:1 1 100%;font-size:13px}
+.toast{min-height:1.4em;font-size:14px;color:var(--accent);margin:8px 0 0;font-weight:500}
+</style>
+</head>
+<body>
+<header class="top"><a href="/">🧭 약속 길잡이</a></header>
+<main id="app"><p class="sub">불러오는 중…</p></main>
+<script>
+const $=s=>document.querySelector(s);
+const DOW=['일','월','화','수','목','금','토'];
+const pad=n=>String(n).padStart(2,'0');
+const key=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
+const parse=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addD=(d,n)=>new Date(d.getFullYear(),d.getMonth(),d.getDate()+n);
+const fmt=s=>{const d=parse(s);return (d.getMonth()+1)+'/'+d.getDate()+'('+DOW[d.getDay()]+')'};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const span=(s,n)=>n<=1?fmt(s):fmt(s)+'~'+fmt(key(addD(parse(s),n-1)));
+const label=n=>n<=1?'당일':(n-1)+'박 '+n+'일';
+
+let poll=null,votes={},me={id:''},mine=new Set(),loaded=false,local=false,touched=false,lastPoll='';
+const PID=(location.pathname.match(/^\/p\/([a-z0-9]+)/)||[])[1];
+try{me.id=localStorage.getItem('yg-voter')||'';if(!me.id){me.id=crypto.randomUUID().replace(/-/g,'').slice(0,20);localStorage.setItem('yg-voter',me.id)}}catch(e){me.id=Math.random().toString(36).slice(2,18)}
+
+function valid(k){
+  if(!poll)return false;
+  for(let i=0;i<poll.days;i++){
+    const d=addD(parse(k),i),dk=key(d);
+    if(dk<poll.start||dk>poll.end)return false;
+    if(poll.weekend&&d.getDay()!==0&&d.getDay()!==6)return false;
+  }
+  return true;
+}
+function tally(){
+  const m={};
+  Object.values(votes).forEach(v=>(v.dates||[]).forEach(k=>(m[k]=m[k]||[]).push(v.name||'익명')));
+  return m;
+}
+
+function draw(){
+  const app=$('#app');
+  if(!loaded){app.innerHTML='<p class="sub">불러오는 중…</p>';return}
+  if(!poll){PID?app.innerHTML='<h1>약속을 찾을 수 없어요</h1><p class="sub">링크를 다시 확인하거나 <a href="/">새 약속을 만들어 보세요</a>.</p>':drawCreate(app);return}
+  const today=key(new Date());
+  app.innerHTML=`
+    <h1>${esc(poll.title)}</h1>
+    <p class="sub">${fmt(poll.start)} ~ ${fmt(poll.end)} 사이에서 가능한 날짜를 모두 골라 주세요.</p>
+    <div class="chips"><span class="chip">${label(poll.days)}</span>${poll.weekend?'<span class="chip">주말만 가능</span>':''}</div>
+    ${local?'<div class="note">미리보기 모드예요. 지금은 이 화면에서만 저장돼요.</div>':''}
+    <div class="share"><button id="sh">친구에게 링크 공유</button><input id="lk" type="text" readonly hidden aria-label="공유 링크"></div>
+    <p class="sub" id="shmsg" style="margin-top:6px"></p>
+    <h2>내가 가능한 날짜</h2>
+    <label for="nm" style="margin-top:0">내 이름</label>
+    <input id="nm" type="text" maxlength="12" placeholder="친구들이 알아볼 이름" autocomplete="nickname">
+    <div class="legend" style="margin-top:14px"><span><b style="background:var(--accent)"></b>내 선택</span><span><b style="background:color-mix(in srgb,var(--heat) 70%,var(--surface))"></b>많이 가능한 날</span></div>
+    <div id="cal"></div>
+    <div class="mine" id="mine"></div>
+    <button class="pri" id="save">투표 저장</button>
+    <p class="toast" id="toast" role="status"></p>
+    <h2>지금까지 결과</h2>
+    <div id="res"></div>`;
+  $('#cal').addEventListener('click',e=>{
+    const b=e.target.closest('.d.ok');if(!b)return;
+    const k=b.dataset.k;touched=true;
+    mine.has(k)?mine.delete(k):mine.add(k);
+    refresh();
+  });
+  $('#mine').addEventListener('click',e=>{
+    const b=e.target.closest('button');if(!b)return;
+    touched=true;mine.delete(b.dataset.k);refresh();
+  });
+  $('#save').addEventListener('click',save);
+  $('#sh').addEventListener('click',share);
+  try{$('#nm').value=localStorage.getItem('yg-name')||''}catch(e){}
+  syncMine();refresh();
+}
+
+function refresh(){
+  if(!poll||!$('#cal'))return;
+  drawCal();drawMine();drawRes();
+}
+
+function drawCal(){
+  const counts=tally(),max=Math.max(1,...Object.values(counts).map(a=>a.length));
+  const cover=new Set();
+  mine.forEach(k=>{for(let i=1;i<poll.days;i++)cover.add(key(addD(parse(k),i)))});
+  const s=parse(poll.start),e=parse(poll.end);
+  let h='';
+  for(let y=s.getFullYear(),m=s.getMonth();y<e.getFullYear()||(y===e.getFullYear()&&m<=e.getMonth());){
+    const lead=new Date(y,m,1).getDay(),n=new Date(y,m+1,0).getDate();
+    h+=`<section class="mo"><h3>${y}년 ${m+1}월</h3><div class="g">`+DOW.map(w=>`<div class="w">${w}</div>`).join('')+'<div></div>'.repeat(lead);
+    for(let d=1;d<=n;d++){
+      const dt=new Date(y,m,d),k=key(dt),ok=valid(k),c=(counts[k]||[]).length,sel=mine.has(k);
+      const cls=['d',dt.getDay()===0?'sun':dt.getDay()===6?'sat':'',ok?'ok':'out',sel?'sel':'',cover.has(k)&&!sel?'in':''].join(' ');
+      h+=`<button class="${cls}" data-k="${k}" ${ok?'':'disabled'} aria-pressed="${sel}" style="--h:${c/max}">${d}${c?'<i>'+c+'</i>':''}</button>`;
+    }
+    h+='</div></section>';
+    m++;if(m>11){m=0;y++}
+  }
+  $('#cal').innerHTML=h;
+}
+function drawMine(){
+  const a=[...mine].sort();
+  $('#mine').innerHTML=a.length?a.map(k=>`<button data-k="${k}" title="선택 취소">${span(k,poll.days)} ✕</button>`).join(''):'<span class="sub">달력에서 가능한 날짜를 눌러 보세요. 여러 개 고를 수 있어요.</span>';
+}
+function drawRes(){
+  const t=tally(),voters=Object.keys(votes).length;
+  const arr=Object.entries(t).sort((a,b)=>b[1].length-a[1].length||(a[0]<b[0]?-1:1));
+  if(!arr.length){$('#res').innerHTML='<p class="sub">아직 투표한 사람이 없어요. 첫 번째로 날짜를 골라 보세요.</p>';return}
+  const top=arr[0][1].length;
+  $('#res').innerHTML=`<p class="sub" style="margin-bottom:10px">참여 ${voters}명</p><ol class="rk">`+arr.slice(0,5).map(([k,names])=>
+    `<li class="${names.length===top?'best':''}"><div class="bar" style="width:${names.length/voters*100}%"></div>
+     <div class="t"><span>${span(k,poll.days)}${names.length===top?'<span class="tag">1위</span>':''}</span><span>${names.length}명</span></div>
+     <div class="n">${names.map(esc).join(', ')}</div></li>`).join('')+'</ol>';
+}
+function syncMine(){
+  if(touched)return;
+  const v=votes[me.id];
+  if(v&&v.dates){mine=new Set(v.dates);const nm=$('#nm');if(nm&&!nm.value)nm.value=v.name||''}
+}
+const LINK=location.href;
+async function share(){
+  const msg=$('#shmsg'),text=(poll?poll.title:'약속')+' 날짜 투표에 참여해 주세요!';
+  try{if(navigator.share){await navigator.share({title:'약속 길잡이',text,url:LINK});return}}catch(e){if(e&&e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(text+' '+LINK);msg.textContent='링크를 복사했어요. 카톡 등에 붙여넣어 보내세요.';return}catch(e){}
+  const lk=$('#lk');lk.hidden=false;lk.value=LINK;lk.focus();lk.select();
+  msg.textContent='링크를 길게 눌러 복사해 주세요.';
+}
+function toast(t){const el=$('#toast');if(el)el.textContent=t}
+async function save(){
+  const name=$('#nm').value.trim();
+  if(!name)return toast('이름을 입력해 주세요.');
+  try{localStorage.setItem('yg-name',name)}catch(e){}
+  try{
+    const r=await fetch('/api/vote',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({id:PID,voter:me.id,name,dates:[...mine].sort()})});
+    if(!r.ok)throw 0;
+    touched=false;await load();toast('저장했어요. 날짜를 바꾸면 다시 저장해 주세요.');
+  }catch(e){toast('저장하지 못했어요. 잠시 후 다시 시도해 주세요.')}
+}
+
+function drawCreate(app){
+  const t=new Date(),s=key(addD(t,7)),e=key(addD(t,67));
+  app.innerHTML=`
+    <h1>새 약속 만들기</h1>
+    <p class="sub">기간과 일수를 정하면 친구들이 가능한 날짜를 투표해요.</p>
+    <div class="card" style="margin-top:16px">
+      <label for="ti" style="margin-top:0">약속 이름</label>
+      <input id="ti" type="text" maxlength="30" placeholder="예: 여름 제주 여행">
+      <div class="row">
+        <div><label for="st">시작일</label><input id="st" type="date" value="${s}"></div>
+        <div><label for="en">종료일</label><input id="en" type="date" value="${e}"></div>
+      </div>
+      <label for="dy">일정 길이</label>
+      <select id="dy"><option value="1">당일</option><option value="2" selected>1박 2일</option><option value="3">2박 3일</option><option value="4">3박 4일</option><option value="5">4박 5일</option></select>
+      <label class="chk"><input id="wk" type="checkbox"> 주말(토·일)만 투표 가능</label>
+      <p class="err" id="err" role="alert"></p>
+      <button class="pri" id="mk" style="margin-top:6px">약속 만들기</button>
+    </div>`;
+  $('#mk').addEventListener('click',create);
+}
+async function create(){
+  const title=$('#ti').value.trim(),start=$('#st').value,end=$('#en').value,days=+$('#dy').value,weekend=$('#wk').checked;
+  const err=m=>{$('#err').textContent=m};
+  if(!title)return err('약속 이름을 입력해 주세요.');
+  if(!start||!end||end<start)return err('종료일은 시작일 이후여야 해요.');
+  const p={title,start,end,days,weekend};
+  const old=poll;poll=p;
+  let any=false;
+  for(let d=parse(start);key(d)<=end&&!any;d=addD(d,1))any=valid(key(d));
+  poll=old;
+  if(!any)return err('조건에 맞는 날짜가 없어요. 기간을 늘리거나 주말 옵션을 확인해 주세요. (주말만은 당일·1박 2일에 맞아요)');
+  $('#mk').disabled=true;
+  try{
+    const r=await fetch('/api/poll',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(p)});
+    const j=await r.json();if(!r.ok)throw 0;
+    location.href='/p/'+j.id;
+  }catch(e){$('#mk').disabled=false;err('만들지 못했어요. 잠시 후 다시 시도해 주세요.')}
+}
+async function load(){
+  try{
+    const r=await fetch('/api/poll?id='+PID,{cache:'no-store'});
+    if(r.status===404){loaded=true;poll=null;draw();return}
+    if(!r.ok)return;
+    const j=await r.json();
+    poll=j.poll;votes=j.votes||{};
+    const first=!loaded;loaded=true;
+    const jp=JSON.stringify(poll);
+    if(first||jp!==lastPoll){lastPoll=jp;draw()}else{syncMine();refresh()}
+  }catch(e){}
+}
+async function boot(){
+  if(!PID){loaded=true;draw();return}
+  await load();
+  setInterval(()=>{if(!document.hidden)load()},5000);
+}
+boot();
+</script>
+</body>
+</html>
